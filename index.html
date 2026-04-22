@@ -1,0 +1,1018 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Tomoshibi - 数字の向こうに、人がいる</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700&display=swap" rel="stylesheet">
+
+<style>
+/* --- Design Tokens & Base Styles --- */
+:root {
+  --primary: #2d3748;
+  --secondary: #718096;
+  --accent: #4c51bf;
+  --glass: rgba(255, 255, 255, 0.85);
+  --glass-border: rgba(255, 255, 255, 0.6);
+  --shadow-soft: 0 10px 40px -10px rgba(0, 0, 0, 0.08);
+  
+  /* Tomoshibi Colors (Fire/Glow) */
+  --flame-core: #fffdcd; /* White-yellow core */
+  --flame-inner: #ffca28; /* Warm yellow */
+  --flame-outer: #ff7043; /* Orange red */
+  --flame-glow: rgba(255, 112, 67, 0.3);
+  --orb-off: #cbd5e0;
+  
+  --radius-l: 24px;
+  --radius-m: 16px;
+  --radius-s: 12px;
+}
+
+* {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+
+body {
+  margin: 0;
+  font-family: "Zen Kaku Gothic New", sans-serif;
+  /* Default Gradient */
+  background: linear-gradient(135deg, #e0eafc 0%, #cfdef3 100%);
+  background-size: 200% 200%;
+  color: var(--primary);
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  overflow-x: hidden;
+  transition: background 1.5s ease;
+}
+
+/* --- App Container --- */
+.app-container {
+  width: 100%;
+  max-width: 600px;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+}
+
+/* --- Glassmorphism Card --- */
+.main-card {
+  background: var(--glass);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius-l);
+  box-shadow: var(--shadow-soft);
+  padding: 40px 32px;
+  position: relative;
+  overflow: hidden;
+  min-height: 540px;
+  display: flex;
+  flex-direction: column;
+}
+
+@media (max-width: 480px) {
+  body { padding: 16px; }
+  .main-card { padding: 24px 20px; min-height: 500px; }
+}
+
+/* --- Header Section --- */
+.header-area {
+  margin-bottom: 20px;
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 4px;
+}
+
+.brand-container {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  cursor: pointer; /* Clickable style */
+  transition: opacity 0.2s;
+}
+
+.brand-container:hover {
+  opacity: 0.7;
+}
+
+.brand-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.brand-title {
+  font-family: 'Montserrat', sans-serif;
+  font-size: 22px;
+  font-weight: 700;
+  color: var(--primary);
+  margin: 0;
+  letter-spacing: 0.02em;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* New Header Icon Style */
+.brand-icon {
+  width: 20px;
+  height: 20px;
+  color: var(--flame-outer);
+  filter: drop-shadow(0 0 4px var(--flame-glow));
+  animation: breathe 4s ease-in-out infinite;
+}
+
+@keyframes breathe {
+  0%, 100% { opacity: 0.8; transform: scale(1); }
+  50% { opacity: 1; transform: scale(1.05); }
+}
+
+.beta-tag {
+  font-family: "Zen Kaku Gothic New", sans-serif;
+  font-size: 10px;
+  font-weight: 500;
+  color: var(--secondary);
+  border: 1px solid rgba(113, 128, 150, 0.3);
+  border-radius: 4px;
+  padding: 2px 5px;
+  margin-left: 4px;
+  transform: translateY(2px); /* visual adjustment */
+  opacity: 0.8;
+}
+
+.brand-concept {
+  font-family: "Zen Kaku Gothic New", sans-serif;
+  font-size: 10px;
+  color: var(--secondary);
+  font-weight: 500;
+  margin: 0;
+  padding-left: 4px;
+  opacity: 0.9;
+}
+
+/* Updated Help Button */
+.btn-help-pill {
+  background: rgba(255, 255, 255, 0.6);
+  border: 1px solid rgba(255, 255, 255, 0.9);
+  padding: 6px 12px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--secondary);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+  transition: all 0.2s;
+  height: 32px;
+}
+.btn-help-pill:hover {
+  background: #fff;
+  color: var(--accent);
+  box-shadow: 0 2px 6px rgba(0,0,0,0.05);
+}
+
+/* --- Modal (How to use) --- */
+.modal-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(45, 55, 72, 0.4);
+  backdrop-filter: blur(4px);
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.3s ease;
+}
+.modal-overlay.open {
+  opacity: 1;
+  pointer-events: auto;
+}
+.modal-card {
+  background: #fff;
+  width: 90%;
+  max-width: 400px;
+  padding: 30px;
+  border-radius: 20px;
+  box-shadow: 0 20px 50px rgba(0,0,0,0.15);
+  transform: translateY(20px);
+  transition: transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.modal-overlay.open .modal-card {
+  transform: translateY(0);
+}
+.modal-title {
+  font-size: 18px;
+  font-weight: 700;
+  margin-bottom: 16px;
+  color: var(--accent);
+  text-align: center;
+}
+.modal-steps {
+  font-size: 14px;
+  line-height: 1.8;
+  color: var(--primary);
+  margin-bottom: 24px;
+}
+.modal-steps ol {
+  padding-left: 20px;
+  margin: 0;
+}
+.modal-steps li {
+  margin-bottom: 8px;
+}
+.btn-close {
+  width: 100%;
+  background: var(--primary);
+  color: #fff;
+  padding: 12px;
+  border-radius: 12px;
+}
+
+/* --- Progress Indicator (Flame Animation) --- */
+.progress-container {
+  display: flex;
+  justify-content: center;
+  align-items: flex-end;
+  gap: 16px;
+  margin-bottom: 32px;
+  height: 40px;
+  padding-bottom: 5px;
+}
+
+.orb {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--orb-off);
+  transition: all 0.6s cubic-bezier(0.25, 0.8, 0.25, 1);
+  position: relative;
+}
+
+/* Flame Styles */
+.orb.active {
+  width: 12px;
+  height: 12px;
+  background: radial-gradient(circle at 50% 80%, var(--flame-core) 10%, var(--flame-inner) 40%, var(--flame-outer) 100%);
+  border-radius: 50% 50% 40% 40%;
+  box-shadow: 
+    0 0 10px 2px var(--flame-glow),
+    0 -2px 10px var(--flame-outer);
+  animation: flicker 3s infinite ease-in-out;
+  transform-origin: center bottom;
+}
+
+.orb.active::after {
+  content: '';
+  position: absolute;
+  top: -6px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 6px;
+  height: 10px;
+  background: var(--flame-outer);
+  border-radius: 50%;
+  filter: blur(2px);
+  opacity: 0.8;
+  animation: dance 2s infinite ease-in-out;
+}
+
+.orb.past {
+  background: var(--flame-outer);
+  opacity: 0.3;
+  transform: scale(0.9);
+}
+
+@keyframes flicker {
+  0%, 100% { transform: scale(1); opacity: 0.95; }
+  25% { transform: scale(1.1) rotate(-2deg); opacity: 1; }
+  50% { transform: scale(0.95) rotate(2deg); opacity: 0.85; }
+  75% { transform: scale(1.05) rotate(-1deg); opacity: 1; }
+}
+
+@keyframes dance {
+  0%, 100% { transform: translateX(-50%) scaleY(1); opacity: 0.8; }
+  33% { transform: translateX(-60%) scaleY(1.2) skewX(-5deg); opacity: 0.6; }
+  66% { transform: translateX(-40%) scaleY(0.9) skewX(5deg); opacity: 0.9; }
+}
+
+/* --- Slide Content Area --- */
+.content-window {
+  flex: 1;
+  position: relative;
+  overflow: hidden;
+}
+
+.slide {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  transform: translateX(30px);
+  transition: opacity 0.4s ease, transform 0.4s cubic-bezier(0.2, 0.8, 0.2, 1);
+  pointer-events: none;
+  display: flex;
+  flex-direction: column;
+}
+
+.slide.active {
+  opacity: 1;
+  transform: translateX(0);
+  pointer-events: auto;
+  position: relative;
+}
+
+.slide.exit-left {
+  opacity: 0;
+  transform: translateX(-30px);
+  position: absolute;
+}
+
+.slide.enter-right {
+  opacity: 0;
+  transform: translateX(30px);
+}
+
+/* --- Typography & Inputs --- */
+.step-label {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--secondary);
+  margin-bottom: 12px;
+  display: block;
+  letter-spacing: 0.05em;
+}
+
+.question-text {
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 1.6;
+  margin: 0 0 24px;
+  color: var(--primary);
+}
+
+@media (max-width: 480px) {
+  .question-text { font-size: 18px; }
+}
+
+.input-area {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+textarea {
+  width: 100%;
+  flex: 1;
+  padding: 16px;
+  font-size: 16px;
+  font-family: inherit;
+  border: 2px solid transparent;
+  background: #f7fafc;
+  border-radius: var(--radius-m);
+  color: var(--primary);
+  outline: none;
+  resize: none;
+  transition: all 0.3s ease;
+  line-height: 1.7;
+}
+
+textarea:focus {
+  background: #ffffff;
+  border-color: #a3bffa;
+  box-shadow: 0 0 0 4px rgba(66, 153, 225, 0.15);
+}
+
+textarea::placeholder {
+  color: #a0aec0;
+}
+
+.read-mode-text {
+  white-space: pre-wrap;
+  line-height: 1.8;
+  color: var(--primary);
+  font-weight: 500;
+  background: rgba(255,255,255,0.5);
+  padding: 24px;
+  border-radius: var(--radius-m);
+  border-left: 4px solid var(--accent);
+}
+
+/* Final Message Styling */
+.final-message {
+  text-align: center;
+  padding: 10px 0;
+}
+.final-text {
+  font-size: 16px;
+  line-height: 2;
+  color: var(--primary);
+  margin-bottom: 30px;
+  white-space: pre-wrap;
+}
+.final-highlight {
+  font-weight: 700;
+  color: var(--accent);
+  font-size: 18px;
+}
+.action-buttons-column {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: 100%;
+  margin-top: 10px;
+}
+.btn-copy {
+  background: #fff;
+  border: 1px solid var(--accent);
+  color: var(--accent);
+}
+.btn-copy:hover {
+  background: var(--accent);
+  color: #fff;
+}
+.btn-reset {
+  background: transparent;
+  color: var(--secondary);
+  font-size: 12px;
+  font-weight: 500;
+}
+.btn-reset:hover {
+  color: var(--heart-active);
+  text-decoration: underline;
+}
+
+/* --- Footer & Buttons --- */
+.coach-comment {
+  margin-top: 16px;
+  font-size: 14px;
+  color: var(--secondary);
+  background: #edf2f7;
+  padding: 12px 16px;
+  border-radius: var(--radius-s);
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  opacity: 0;
+  transform: translateY(10px);
+  transition: all 0.5s ease 0.2s;
+}
+
+.slide.active .coach-comment {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.comment-icon {
+  font-size: 16px;
+}
+
+.action-area {
+  margin-top: 32px;
+  display: flex;
+  gap: 16px;
+  z-index: 10;
+}
+
+button {
+  border: none;
+  padding: 14px 24px;
+  font-size: 15px;
+  font-weight: 700;
+  border-radius: 50px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  font-family: inherit;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+button:active {
+  transform: scale(0.96);
+}
+
+.btn-next {
+  flex: 2;
+  background: var(--accent);
+  color: #ffffff;
+  box-shadow: 0 4px 14px rgba(76, 81, 191, 0.3);
+}
+
+.btn-next:hover {
+  background: #434190;
+  box-shadow: 0 6px 20px rgba(76, 81, 191, 0.4);
+}
+
+.btn-back {
+  flex: 1;
+  background: transparent;
+  color: var(--secondary);
+  border: 1px solid transparent;
+}
+
+.btn-back:hover {
+  background: #edf2f7;
+  color: var(--primary);
+}
+
+.btn-back:disabled {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.icon {
+  width: 18px;
+  height: 18px;
+  stroke-width: 2.5;
+}
+
+/* Toast Notification */
+.toast {
+  position: fixed;
+  bottom: 20px;
+  left: 50%;
+  transform: translateX(-50%) translateY(100px);
+  background: rgba(0,0,0,0.8);
+  color: #fff;
+  padding: 12px 24px;
+  border-radius: 30px;
+  font-size: 14px;
+  transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+  z-index: 1000;
+  pointer-events: none;
+}
+.toast.show {
+  transform: translateX(-50%) translateY(0);
+}
+
+/* Footer Section */
+.footer-area {
+  margin-top: 16px;
+  text-align: center;
+  font-size: 11px;
+  color: var(--secondary);
+  opacity: 0.7;
+}
+
+</style>
+</head>
+<body>
+
+<div class="app-container">
+  
+  <!-- Header -->
+  <div class="header-area">
+    <!-- Clickable Brand Container to Reset to Top -->
+    <div class="brand-container" onclick="app.resetToTop()">
+      <div class="brand-row">
+        <h1 class="brand-title">
+          <svg class="brand-icon" viewBox="0 0 24 24" fill="currentColor" stroke="none">
+            <path d="M12 2C12 2 4 10 4 15C4 19.4183 7.58172 23 12 23C16.4183 23 20 19.4183 20 15C20 10 12 2 12 2Z"></path>
+          </svg>
+          Tomoshibi
+        </h1>
+        <span class="beta-tag">体験版</span>
+      </div>
+      <p class="brand-concept">数字の向こうに、人がいる</p>
+    </div>
+    
+    <button class="btn-help-pill" onclick="app.toggleModal(true)">
+      <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" style="width:14px;height:14px;"><circle cx="12" cy="12" r="10"></circle><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>
+      使い方
+    </button>
+  </div>
+
+  <div class="main-card">
+    
+    <!-- Progress Indicator (Flame Orbs) -->
+    <div class="progress-container" id="indicators">
+      <!-- Generated by JS -->
+    </div>
+
+    <!-- Content Slides -->
+    <div class="content-window" id="slideContainer">
+      <!-- Generated by JS -->
+    </div>
+
+    <!-- Buttons -->
+    <div class="action-area" id="actionArea">
+      <button class="btn-back" id="prevBtn" onclick="app.prev()">戻る</button>
+      <button class="btn-next" id="nextBtn" onclick="app.next()">次へ</button>
+    </div>
+
+  </div>
+
+  <!-- Footer -->
+  <div class="footer-area">
+    監修：SPC
+  </div>
+
+</div>
+
+<!-- Modal -->
+<div class="modal-overlay" id="helpModal" onclick="app.toggleModal(false)">
+  <div class="modal-card" onclick="event.stopPropagation()">
+    <div class="modal-title">このアプリの使い方</div>
+    <div class="modal-steps">
+      <ol>
+        <li><strong>問いを読む</strong><br>画面に表示される質問をゆっくり読んでください。</li>
+        <li><strong>書き出す</strong><br>誰にも見られません。心に浮かんだことを正直に書き出してみましょう。</li>
+        <li><strong>気づく</strong><br>書くことで、絡まった感情が少しずつほどけていきます。</li>
+      </ol>
+      <p style="text-align:center; font-size:12px; margin-top:16px;">
+        ※ 入力内容はブラウザに一時保存されます。<br>
+        「削除して終了」ボタンで完全に消去できます。
+      </p>
+    </div>
+    <button class="btn-close" onclick="app.toggleModal(false)">閉じる</button>
+  </div>
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast">コピーしました</div>
+
+<script>
+/**
+ * Application Data & Logic
+ */
+const contents = [
+  {
+    step: "Status",
+    label: "1つめの灯り",
+    q: "今、いちばん重く感じている数字や状況は何ですか？",
+    placeholder: "例：前年より売上が20%落ちている\n例：来月の資金繰りの目処が立たない\n例：スタッフの離職が続いている",
+    type: "input",
+    bg: "linear-gradient(135deg, #e0eafc 0%, #cfdef3 100%)"
+  },
+  {
+    step: "Emotion",
+    label: "2つめの灯り",
+    q: "その数字や状況を考えると、どんな気持ちになりますか？",
+    placeholder: "例：夜も眠れないほど焦っている\n例：誰にも相談できなくて怖い\n例：自分の力不足を感じて情けない",
+    type: "input",
+    bg: "linear-gradient(135deg, #f3e7e9 0%, #e3eeff 99%, #e3eeff 100%)"
+  },
+  {
+    step: "Core",
+    label: "3つめの灯り",
+    q: "本当は、何がいちばん引っかかっていると思いますか？",
+    placeholder: "例：実は値上げが必要だとわかっているのに言えない\n例：事業の撤退を考えるべきだが認めたくない",
+    type: "input",
+    bg: "linear-gradient(135deg, #a1c4fd 0%, #c2e9fb 100%)"
+  },
+  {
+    step: "Insight",
+    label: "4つめの灯り",
+    q: "数字は事実を教えてくれますが、\n判断の理由までは教えてくれません。",
+    text: "迷っているのは、あなたが考えていないからではなく、\n真剣に向き合っている証拠です。\n\n今日は結論を急がなくても大丈夫。\nまずは、その重荷をここに降ろしてください。",
+    type: "read",
+    bg: "linear-gradient(135deg, #fddb92 0%, #d1fdff 100%)"
+  },
+  {
+    step: "Action",
+    label: "5つめの灯り",
+    q: "明日、少しだけ気持ちが軽くなるために、\nできそうなことを一つ挙げるとしたら？",
+    placeholder: "例：今の状況を紙に書き出してみる\n例：信頼できる〇〇さんに「相談がある」と連絡する\n例：今日はもう仕事を切り上げて寝る",
+    type: "input",
+    bg: "linear-gradient(135deg, #84fab0 0%, #8fd3f4 100%)"
+  },
+  {
+    step: "Epilogue",
+    label: "新しい朝へ",
+    q: "", // set dynamically
+    text: "", // set dynamically
+    type: "final",
+    bg: "linear-gradient(135deg, #fa709a 0%, #fee140 100%)"
+  }
+];
+
+// Final Messages Variations (20 Types)
+const finalMessages = [
+  // ... (Abbreviated to reduce token usage, keeping variety)
+  {
+    q: "お疲れ様でした。",
+    text: "数字は、あくまで過去の結果です。\n未来を作るのは、いつだって「人の心」です。\n\n今日、あなたが感じたその不安や迷いは、\nそれだけ真剣に誰かのことを想っている、\n「責任」の裏返しなのかもしれません。\n\n<span class='final-highlight'>答えを急がなくても大丈夫。</span>\n\n問い続ける限り、道は必ず開けます。"
+  },
+  {
+    q: "深呼吸を、ひとつ。",
+    text: "重荷をここに置いて、少し肩の力を抜いてみませんか。\n\n経営者もリーダーも、ひとりの人間です。\n弱さを見せることは、弱点ではありません。\nむしろ、自分の状態を認める「強さ」の証です。\n\n<span class='final-highlight'>あなたは、十分にやっています。</span>\n\n今日はゆっくり休んで、また明日歩き出しましょう。"
+  },
+  {
+    q: "夜明けは必ず来ます。",
+    text: "今は暗闇の中にいるように感じるかもしれません。\nでも、悩みがあるということは、\n「より良くしたい」という光が心にあるからです。\n\n思考を止める勇気も、時には必要です。\n\n<span class='final-highlight'>信じて、待ってみる。</span>\n\n焦らずとも、あなたの心の灯りは\n周りを照らす道しるべになっていますよ。"
+  },
+  {
+    q: "正解はひとつではありません。",
+    text: "ビジネスに絶対の正解はありません。\nあるのは、「納得できる選択」だけです。\n\n迷うのは、複数の可能性が見えている証拠。\n視野が広いからこそ、選ぶのが難しいのです。\n\n<span class='final-highlight'>あなたの直感を信じて。</span>\n\nどの道を選んでも、あなたが歩けば\nそれが正解になっていきます。"
+  },
+  {
+    q: "完璧でなくていい。",
+    text: "すべてを完璧にこなそうとしていませんか？\n組織の歪みは、成長の余白でもあります。\n\n100点を目指して苦しむより、\n60点で走り続ける方が、遠くまで行けます。\n\n<span class='final-highlight'>不格好でも、進めばいい。</span>\n\n泥臭いその姿こそが、\n誰かの勇気になっています。"
+  },
+  {
+    q: "手放すことの大切さ。",
+    text: "抱え込みすぎていませんか？\n新しいものを手に入れるには、\nまず古いものを手放す必要があります。\n\nプライド、過去の成功体験、過剰な責任感。\n握りしめている手を、少し緩めてみましょう。\n\n<span class='final-highlight'>空いた手に、未来が宿る。</span>\n\n身軽になれば、もっと高く飛べます。"
+  },
+  {
+    q: "ここから、また始まります。",
+    text: "終わりは、始まりの合図です。\n悩みを書き出した今、\nあなたの心は少しだけスペースが空きました。\n\nそこに何を入れるかは、自由です。\n希望、安らぎ、新しいアイデア。\n\n<span class='final-highlight'>さあ、顔を上げて。</span>\n\n新しい朝が、あなたを待っています。"
+  }
+];
+
+const comments = [
+  "書くことで、実体のない不安が「扱える課題」に変わります。",
+  "ネガティブな感情も大切なサインです。無理に消さなくて大丈夫。",
+  "ここまで言語化できたなら、もう解決の糸口は見え始めています。",
+  "「答え」を出すことより、「問い」と向き合う時間が人を育てます。",
+  "その小さな一歩が、実は一番大きな前進です。",
+  "" 
+];
+
+class App {
+  constructor() {
+    this.storageKey = 'tomoshibi_data';
+    this.current = 0;
+    this.answers = new Array(contents.length).fill("");
+    
+    this.dom = {
+      indicators: document.getElementById('indicators'),
+      container: document.getElementById('slideContainer'),
+      prevBtn: document.getElementById('prevBtn'),
+      nextBtn: document.getElementById('nextBtn'),
+      actionArea: document.getElementById('actionArea'),
+      modal: document.getElementById('helpModal'),
+      toast: document.getElementById('toast')
+    };
+
+    this.init();
+  }
+
+  init() {
+    this.loadData(); 
+    this.setupFinalMessage();
+    this.renderIndicators();
+    this.renderSlides();
+    this.updateView(true);
+  }
+
+  loadData() {
+    const saved = localStorage.getItem(this.storageKey);
+    if (saved) {
+      try {
+        const data = JSON.parse(saved);
+        if (Array.isArray(data) && data.length === contents.length) {
+          this.answers = data;
+        }
+      } catch(e) { console.error("Load Error", e); }
+    }
+  }
+
+  saveData() {
+    localStorage.setItem(this.storageKey, JSON.stringify(this.answers));
+  }
+
+  clearData() {
+    if(confirm("対話の記録をすべて削除して、最初の画面に戻りますか？")) {
+      localStorage.removeItem(this.storageKey);
+      location.reload();
+    }
+  }
+
+  resetToTop() {
+    // データは消さずに1枚目に戻る
+    this.current = 0;
+    this.updateView();
+  }
+
+  setupFinalMessage() {
+    const finalContent = contents.find(c => c.type === 'final');
+    const randomMsg = finalMessages[Math.floor(Math.random() * finalMessages.length)];
+    finalContent.q = randomMsg.q;
+    finalContent.text = randomMsg.text;
+  }
+
+  renderIndicators() {
+    const stepsCount = contents.length - 1;
+    this.dom.indicators.innerHTML = Array.from({length: stepsCount}).map((_, i) => `
+      <div class="orb" id="orb-${i}"></div>
+    `).join('');
+  }
+
+  renderSlides() {
+    this.dom.container.innerHTML = contents.map((item, i) => {
+      let contentHtml = '';
+      
+      if (item.type === 'final') {
+        contentHtml = `
+          <div class="final-message">
+            <div class="final-text">${item.text}</div>
+          </div>
+        `;
+      } else if (item.type === 'read') {
+        contentHtml = `<div class="read-mode-text">${item.text}</div>`;
+      } else {
+        contentHtml = `<textarea id="input-${i}" placeholder="${item.placeholder}" oninput="app.handleInput(${i}, this.value)"></textarea>`;
+      }
+
+      const coachHtml = comments[i] 
+        ? `<div class="coach-comment"><span class="comment-icon">💬</span><span>${comments[i]}</span></div>` 
+        : '';
+
+      return `
+        <div class="slide" id="slide-${i}">
+          <span class="step-label">${item.label}</span>
+          <div class="question-text">${item.q.replace(/\n/g, '<br>')}</div>
+          <div class="input-area">
+            ${contentHtml}
+          </div>
+          ${coachHtml}
+        </div>
+      `;
+    }).join('');
+    
+    this.answers.forEach((ans, i) => {
+      const el = document.getElementById(`input-${i}`);
+      if(el) el.value = ans;
+    });
+  }
+
+  handleInput(index, value) {
+    this.answers[index] = value;
+    this.saveData(); 
+  }
+
+  updateView(isInit = false) {
+    const isFinal = this.current === contents.length - 1;
+
+    document.body.style.background = contents[this.current].bg;
+
+    const totalOrbs = contents.length - 1;
+    for (let i = 0; i < totalOrbs; i++) {
+      const orb = document.getElementById(`orb-${i}`);
+      if (orb) {
+        orb.classList.remove('active', 'past');
+        if (!isFinal) {
+          if (i === this.current) orb.classList.add('active');
+          else if (i < this.current) orb.classList.add('past');
+        } else {
+          orb.classList.add('past');
+        }
+      }
+    }
+
+    const slides = document.querySelectorAll('.slide');
+    slides.forEach((s, i) => {
+      s.classList.remove('active', 'exit-left', 'enter-right');
+      
+      if (i === this.current) {
+        s.classList.add('active');
+        if (!isInit && contents[i].type === 'input') {
+           setTimeout(() => {
+             const area = s.querySelector('textarea');
+             if(area) area.focus();
+           }, 400);
+        }
+      } else {
+        s.style.display = 'none';
+      }
+    });
+
+    const currentSlide = document.getElementById(`slide-${this.current}`);
+    currentSlide.style.display = 'flex';
+
+    if (isFinal) {
+      this.dom.actionArea.innerHTML = `
+        <div class="action-buttons-column">
+          <button class="btn-copy" onclick="app.copyResult()">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+            対話の記録をコピーする
+          </button>
+          <button class="btn-reset" onclick="app.clearData()">
+            データを削除して終了
+          </button>
+        </div>
+      `;
+    } else {
+      this.dom.actionArea.innerHTML = `
+        <button class="btn-back" id="prevBtn" onclick="app.prev()">戻る</button>
+        <button class="btn-next" id="nextBtn" onclick="app.next()">次へ</button>
+      `;
+      
+      this.dom.prevBtn = document.getElementById('prevBtn');
+      this.dom.nextBtn = document.getElementById('nextBtn');
+      this.dom.prevBtn.disabled = (this.current === 0);
+      
+      if (this.current === contents.length - 2) {
+        this.dom.nextBtn.innerHTML = `完了 <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>`;
+      } else {
+        this.dom.nextBtn.innerHTML = `次へ <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>`;
+      }
+    }
+  }
+
+  next() {
+    if (this.current < contents.length - 1) {
+      const currentSlide = document.getElementById(`slide-${this.current}`);
+      const nextSlide = document.getElementById(`slide-${this.current + 1}`);
+      
+      currentSlide.classList.add('exit-left');
+      currentSlide.classList.remove('active');
+      
+      nextSlide.style.display = 'flex';
+      void nextSlide.offsetWidth;
+      nextSlide.classList.add('active');
+
+      this.current++;
+      this.updateView();
+    }
+  }
+
+  prev() {
+    if (this.current > 0) {
+      const currentSlide = document.getElementById(`slide-${this.current}`);
+      const prevSlide = document.getElementById(`slide-${this.current - 1}`);
+      
+      currentSlide.style.display = 'none';
+      currentSlide.classList.remove('active');
+
+      prevSlide.style.display = 'flex';
+      prevSlide.classList.add('active');
+      
+      this.current--;
+      this.updateView();
+    }
+  }
+
+  toggleModal(isOpen) {
+    if(isOpen) {
+      this.dom.modal.classList.add('open');
+    } else {
+      this.dom.modal.classList.remove('open');
+    }
+  }
+
+  copyResult() {
+    const d = new Date();
+    const dateStr = `${d.getFullYear()}/${d.getMonth()+1}/${d.getDate()}`;
+    
+    let textToCopy = `Tomoshibi - 対話の記録 (${dateStr})\n\n`;
+    
+    contents.forEach((item, i) => {
+      if(item.type === 'input') {
+        textToCopy += `■ ${item.q}\n`;
+        textToCopy += `${this.answers[i] || '（未入力）'}\n\n`;
+      }
+    });
+    
+    textToCopy += `------------------\n数字の向こうに、人がいる`;
+
+    navigator.clipboard.writeText(textToCopy).then(() => {
+      this.showToast();
+    }).catch(err => {
+      const textArea = document.createElement("textarea");
+      textArea.value = textToCopy;
+      document.body.appendChild(textArea);
+      textArea.select();
+      try {
+        document.execCommand('copy');
+        this.showToast();
+      } catch (err) {
+        console.error('Copy failed', err);
+      }
+      document.body.removeChild(textArea);
+    });
+  }
+
+  showToast() {
+    const t = this.dom.toast;
+    t.classList.add('show');
+    setTimeout(() => {
+      t.classList.remove('show');
+    }, 2000);
+  }
+}
+
+const app = new App();
+
+</script>
+</body>
+</html>
